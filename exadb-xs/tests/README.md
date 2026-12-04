@@ -42,6 +42,12 @@ mocked and must be verified in a suitable test tenancy.
 
 ## Exact GI release selection
 
+`availability_domain.tftest.hcl` covers full names without lookup, short names
+for clusters and local vaults, list-order independence, missing/ambiguous
+catalog matches, invalid/null/blank inputs, matching cluster/GI query ADs and
+namespaced vault/cluster keys. The Orchestrator fixture also tests short-AD
+forwarding together with compartment dependencies and exact GI resolution.
+
 `grid_image.tftest.hcl` covers exact matches, direct OCIDs without a lookup,
 exclusive inputs, empty/malformed values, missing versions, ambiguous image
 IDs and duplicate records referring to the same image.

@@ -3,10 +3,14 @@
 
 locals {
   exascale_db_storage_vaults_configuration = var.exadb_xs_configuration == null ? null : {
-    default_compartment_id     = try(var.exadb_xs_configuration.default_compartment_id, null)
-    default_defined_tags       = try(coalesce(var.exadb_xs_configuration.default_defined_tags, {}), {})
-    default_freeform_tags      = try(coalesce(var.exadb_xs_configuration.default_freeform_tags, {}), {})
-    exascale_db_storage_vaults = try(coalesce(var.exadb_xs_configuration.exascale_db_storage_vaults, {}), {})
+    default_compartment_id = try(var.exadb_xs_configuration.default_compartment_id, null)
+    default_defined_tags   = try(coalesce(var.exadb_xs_configuration.default_defined_tags, {}), {})
+    default_freeform_tags  = try(coalesce(var.exadb_xs_configuration.default_freeform_tags, {}), {})
+    exascale_db_storage_vaults = {
+      for key, vault in local.storage_vaults_input : key => merge(vault, {
+        availability_domain = local.availability_domains["vault/${key}"]
+      })
+    }
   }
 }
 

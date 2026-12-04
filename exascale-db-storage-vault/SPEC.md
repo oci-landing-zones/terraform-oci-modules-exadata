@@ -49,3 +49,10 @@ The module cannot prove live OCI capacity, quota, policy, or a vault's future
 storage-mode compatibility with a particular VM Cluster. Consumers must enforce
 their cluster-specific rules and verify service behavior in an approved test
 tenancy.
+# Availability domain resolution
+
+`availability_domain` remains required. Short `AD-<positive integer>` names
+resolve by unique exact suffix through `oci_identity_availability_domains`
+(supported in OCI provider 8.0.0). Full tenancy-prefixed names pass through
+without an additional query. Resolution uses the vault's resolved compartment
+and provider region; it never chooses a default AD.

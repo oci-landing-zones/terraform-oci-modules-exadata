@@ -32,7 +32,7 @@ locals {
 resource "oci_database_exascale_db_storage_vault" "these" {
   for_each = local.storage_vaults
 
-  availability_domain               = each.value.availability_domain
+  availability_domain               = local.availability_domains[each.key]
   compartment_id                    = each.value.compartment_id
   display_name                      = each.value.display_name
   additional_flash_cache_in_percent = each.value.additional_flash_cache_in_percent

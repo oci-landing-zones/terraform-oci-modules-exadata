@@ -95,3 +95,17 @@ See [SPEC.md](./SPEC.md) for the contract and
 [examples/quickstart](./examples/quickstart) for a minimal standalone
 configuration. Orchestrator wiring for the Exadata-D vault output remains a
 separate coordinated change.
+
+## Availability domain input
+
+Each vault must explicitly supply `availability_domain`. Both `AD-1` and a
+full OCI name such as `prefix:EU-FRANKFURT-1-AD-1` are accepted. Short names
+use `oci_identity_availability_domains` in the provider region and the vault's
+resolved compartment, matching an exact `-AD-1` suffix independently of list
+order. Missing or ambiguous matches fail. Null, empty and malformed inputs
+fail validation. No AD is chosen automatically.
+
+A full name passes directly to the resource without an Identity lookup. This
+also applies when ExaDB-XS has already resolved it before calling this module.
+Short-name resolution requires authenticated OCI Identity read access; it
+does not check service capacity or availability in the chosen AD.

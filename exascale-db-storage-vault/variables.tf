@@ -41,6 +41,14 @@ variable "exascale_db_storage_vaults_configuration" {
   validation {
     condition = var.exascale_db_storage_vaults_configuration == null ? true : alltrue([
       for vault in values(var.exascale_db_storage_vaults_configuration.exascale_db_storage_vaults) :
+      can(regex("^(AD-[1-9][0-9]*|[^[:space:]:]+:[^[:space:]:]*AD-[1-9][0-9]*)$", vault.availability_domain))
+    ])
+    error_message = "Every vault requires availability_domain: use AD-1 (or another positive AD number) or the full OCI tenancy-prefixed name. Null, blank, padded and incomplete names are not accepted."
+  }
+
+  validation {
+    condition = var.exascale_db_storage_vaults_configuration == null ? true : alltrue([
+      for vault in values(var.exascale_db_storage_vaults_configuration.exascale_db_storage_vaults) :
       vault.exadata_infrastructure_id != null ? (
         vault.high_capacity_database_storage_gbs >= 2000
         ) : (

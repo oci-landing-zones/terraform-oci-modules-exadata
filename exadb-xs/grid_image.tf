@@ -11,7 +11,7 @@ data "oci_database_gi_version_minor_versions" "these" {
 
   version                        = "${split(".", each.value.gi_version)[0]}.0.0.0"
   compartment_id                 = local.vm_clusters[each.key].compartment_id
-  availability_domain            = each.value.availability_domain
+  availability_domain            = local.availability_domains["cluster/${each.key}"]
   shape                          = each.value.shape
   shape_family                   = "EXADB_XS"
   is_gi_version_for_provisioning = true

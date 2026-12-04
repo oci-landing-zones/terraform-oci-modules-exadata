@@ -87,6 +87,16 @@ variable "exadb_xs_configuration" {
 
   validation {
     condition = var.exadb_xs_configuration == null ? true : alltrue([
+      for resource in concat(
+        values(var.exadb_xs_configuration.exadb_vm_clusters),
+        values(var.exadb_xs_configuration.exascale_db_storage_vaults)
+      ) : can(regex("^(AD-[1-9][0-9]*|[^[:space:]:]+:[^[:space:]:]*AD-[1-9][0-9]*)$", resource.availability_domain))
+    ])
+    error_message = "Every ExaDB-XS cluster and local vault requires availability_domain: use AD-1 (or another positive AD number) or the full OCI name including its tenancy prefix. Null, empty, whitespace and incomplete names are not accepted."
+  }
+
+  validation {
+    condition = var.exadb_xs_configuration == null ? true : alltrue([
       for cluster in values(var.exadb_xs_configuration.exadb_vm_clusters) :
       (cluster.grid_image_id != null) != (cluster.gi_version != null)
     ])

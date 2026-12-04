@@ -33,6 +33,13 @@ attribute remains computed-only. See README for lookup filters and lifecycle.
 
 ## Fail-fast behavior
 
+`availability_domain` is mandatory for each cluster and local vault. Accepted
+forms are `AD-<positive integer>` and a full, tenancy-prefixed OCI AD name.
+Short names resolve through `oci_identity_availability_domains` (provider
+8.0.0) by exact suffix, requiring one match. Full names pass through.
+Cluster provisioning and GI lookup reuse the same resolved AD. No automatic
+AD selection or vault/cluster AD-equality validation is performed.
+
 The vault child module rejects invalid ExaDB-XS vault capacity and Flash Cache
 percentages, nonblank/invalid VM Cluster names and hostnames, VM counts outside
 1–10, invalid ECPU ranges or multiples, filesystem storage below the

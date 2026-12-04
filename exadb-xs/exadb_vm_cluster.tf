@@ -38,7 +38,7 @@ resource "oci_database_exadb_vm_cluster" "these" {
   depends_on = [module.exascale_db_storage_vault]
   for_each   = local.vm_clusters
 
-  availability_domain          = each.value.availability_domain
+  availability_domain          = local.availability_domains["cluster/${each.key}"]
   backup_subnet_id             = each.value.backup_subnet_id
   compartment_id               = each.value.compartment_id
   display_name                 = each.value.display_name

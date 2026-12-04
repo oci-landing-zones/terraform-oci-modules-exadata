@@ -129,6 +129,28 @@ ExaDB-XS VM Cluster by local key, external dependency key, or literal OCID.
 The two dependency-shaped outputs contain stable maps with `id` and
 `compartment_id`, plus the forwarded common-database resource maps.
 
+## Availability domain selection
+
+Every cluster and every locally configured vault must explicitly supply
+`availability_domain`. Use a short name such as `AD-1`, or a full OCI name
+such as `prefix:EU-FRANKFURT-1-AD-1`. Omitted, null, blank, whitespace-padded
+and malformed names fail validation. No AD is chosen automatically.
+
+Short names query `oci_identity_availability_domains` in the provider region,
+using the resource's resolved compartment (including default/dependency-key
+resolution). Exactly one returned name must end in `-AD-1`, for example.
+Selection does not depend on catalog order. Full names pass through without
+an Identity lookup; OCI checks their actual validity. Resolving a short name
+requires OCI Identity read access and does not prove ExaDB-XS availability in
+that AD. The GI catalog and VM Cluster receive the same resolved full name.
+
+Vault names are resolved inside this wrapper before invoking the reusable
+vault module. That child also accepts short names when called directly; an
+already resolved full name does not trigger a second Identity lookup there.
+An external vault already has an AD: only the cluster AD is configured here.
+No same-AD constraint between vault and cluster is asserted without verified
+service evidence.
+
 ## Lifecycle behavior
 
 For operational compatibility with `exadata-database`, the VM Cluster ignores
