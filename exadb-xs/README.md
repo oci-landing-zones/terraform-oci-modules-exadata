@@ -138,10 +138,33 @@ changes to its Grid setup image ID (`grid_image_id`), its operating-system
 configuration, storage vault IDs, shapes, network configuration, security
 attributes, capacity, autoscaling, and Flash Cache settings.
 
-`grid_image_id` is still used to create the VM Cluster, but later changes to it
-in OCI or HCL are ignored. `gi_version` is OCI-reported computed metadata, so it
-does not need an `ignore_changes` entry. Confirm the defined-tag lifecycle
-policy with the module owners before a published release.
+For each cluster, supply exactly one of `grid_image_id` (an OCID) or
+`gi_version` (the complete, exact dotted numeric release returned by OCI).
+For example, replace `grid_image_id` with `gi_version = "23.8.0.25.04"`;
+this is an illustrative version, not a guarantee of regional availability.
+Null means omitted; empty strings, marketing labels such as `26ai`, and
+short prefixes such as `23.8` are rejected.
+
+With `gi_version`, the module queries `oci_database_gi_version_minor_versions`
+using the resolved compartment, AD, shape, `EXADB_XS` shape family, and
+`is_gi_version_for_provisioning = true`. The major catalog version is derived
+as `<first component>.0.0.0`; selection then compares the full version exactly.
+Exactly one distinct non-empty image OCID must match. Missing or ambiguous
+matches fail; no latest-version or first-result fallback is used. Direct OCIDs
+do not query this catalog. Version lookup requires authenticated OCI read
+access during plan (or later if the compartment is not yet known).
+
+Both selectors determine the initial `grid_image_id`; later changes to that
+resource argument remain ignored. Changing `gi_version` can still trigger a
+fresh catalog lookup and fail if that release is no longer provisionable; it
+does not patch an existing cluster. The resource's computed `gi_version` is
+distinct from this new module input and needs no lifecycle ignore. Confirm
+the defined-tag lifecycle policy with the module owners before release.
+
+The Orchestrator branch `exadbxs-v1` forwards the `any`-typed
+`exadb_xs_configuration` unchanged, including this nested selector. Its source
+currently points to remote `exascale-v1`; local uncommitted changes are only
+exercised by the focused local contract fixture, not by that remote source.
 
 ## Validation scope
 

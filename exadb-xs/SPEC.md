@@ -24,7 +24,12 @@ and optional Cloud Exadata Infrastructure association.
 
 The VM-cluster resource uses only its required 8.0.0 fields and required
 `node_config` block. `node_resource` is generated from validated node names.
-Computed-only provider fields are never configuration inputs.
+The optional module selectors `grid_image_id` and `gi_version` are mutually
+exclusive and exactly one is required per cluster. `gi_version` is resolved
+through `oci_database_gi_version_minor_versions` (available in provider 8.0.0)
+to exactly one distinct non-empty image OCID using exact version equality.
+The provider resource still receives only `grid_image_id`; its `gi_version`
+attribute remains computed-only. See README for lookup filters and lifecycle.
 
 ## Fail-fast behavior
 
@@ -37,7 +42,7 @@ key lists. Resource preconditions reject unresolved dependencies or incorrect
 OCID kinds.
 
 The module does not claim to validate live OCI properties such as vault storage
-mode compatibility, Grid Infrastructure release, subnet CIDR overlap, hostname
+mode compatibility, Grid Image compatibility beyond the provisioning catalog, subnet CIDR overlap, hostname
 uniqueness, or availability-domain capacity. These require a credentialed plan
 or an apply in a suitable test tenancy.
 

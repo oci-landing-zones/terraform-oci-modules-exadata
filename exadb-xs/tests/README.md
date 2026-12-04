@@ -39,3 +39,19 @@ by OCI resource state.
 OCI-backed constraints such as existing-vault compatibility and database
 version compatibility with storage mode and Grid Image are intentionally not
 mocked and must be verified in a suitable test tenancy.
+
+## Exact GI release selection
+
+`grid_image.tftest.hcl` covers exact matches, direct OCIDs without a lookup,
+exclusive inputs, empty/malformed values, missing versions, ambiguous image
+IDs and duplicate records referring to the same image.
+
+`orchestrator_grid_image.tftest.hcl` exercises a focused fixture mirroring the
+Orchestrator `exadbxs-v1` call at `c3316c4`: an `any` configuration, conditional
+module count, nested DB Home forwarding and compartment/network dependencies.
+The fixture replaces the Git source with the local module and omits the
+unrelated ZPR dependency. It is not a full Orchestrator or RMS deployment test.
+Recheck the fixture against workloads.tf when that upstream call changes.
+
+Live catalog availability, IAM permissions and image/shape/storage compatibility
+still require an authenticated test tenancy. These tests use mock providers.

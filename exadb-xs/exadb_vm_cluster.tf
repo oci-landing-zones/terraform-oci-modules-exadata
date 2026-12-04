@@ -43,7 +43,7 @@ resource "oci_database_exadb_vm_cluster" "these" {
   compartment_id               = each.value.compartment_id
   display_name                 = each.value.display_name
   exascale_db_storage_vault_id = each.value.storage_vault_id
-  grid_image_id                = each.value.grid_image_id
+  grid_image_id                = each.value.gi_version == null ? each.value.grid_image_id : try(one(local.grid_image_ids[each.key]), null)
   hostname                     = each.value.hostname
   shape                        = each.value.shape
   ssh_public_keys              = each.value.ssh_public_keys
@@ -93,6 +93,10 @@ resource "oci_database_exadb_vm_cluster" "these" {
   }
 
   lifecycle {
+    precondition {
+      condition     = each.value.gi_version == null ? true : length(local.grid_image_ids[each.key]) == 1
+      error_message = "Cluster ${each.key}: gi_version must resolve to exactly one distinct provisioning Grid Image OCID in the selected region, compartment, AD and shape. Supply an available exact GI release or use grid_image_id."
+    }
     precondition {
       condition     = each.value.compartment_id != null && can(regex("^ocid1\\.(compartment|tenancy)\\.", each.value.compartment_id))
       error_message = "exadb_xs_configuration.exadb_vm_clusters[*].compartment_id must be a compartment OCID, the tenancy OCID, or a key in compartments_dependency."

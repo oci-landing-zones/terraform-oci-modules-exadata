@@ -28,6 +28,8 @@ exadb_xs_configuration = {
       display_name                 = "primary-xs-cluster"
       exascale_db_storage_vault_id = "primary"
       grid_image_id                = "ocid1.image.oc1..replace-me"
+      # Alternatively omit grid_image_id and set the exact OCI GI release:
+      # gi_version = "23.8.0.25.04" # Illustrative; confirm regional availability.
       hostname                     = "exaxs01"
       shape                        = "EXADB_XS"
       ssh_public_keys              = ["ssh-rsa replace-me"]

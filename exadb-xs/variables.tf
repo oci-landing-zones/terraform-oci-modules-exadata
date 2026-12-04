@@ -40,7 +40,8 @@ variable "exadb_xs_configuration" {
       backup_subnet_id             = string
       display_name                 = string
       exascale_db_storage_vault_id = string
-      grid_image_id                = string
+      grid_image_id                = optional(string)
+      gi_version                   = optional(string) # Exact OCI GI release; mutually exclusive with grid_image_id.
       hostname                     = string
       shape                        = string
       ssh_public_keys              = list(string)
@@ -83,6 +84,30 @@ variable "exadb_xs_configuration" {
     })), {})
   })
   default = null
+
+  validation {
+    condition = var.exadb_xs_configuration == null ? true : alltrue([
+      for cluster in values(var.exadb_xs_configuration.exadb_vm_clusters) :
+      (cluster.grid_image_id != null) != (cluster.gi_version != null)
+    ])
+    error_message = "Each ExaDB-XS VM cluster must specify exactly one of grid_image_id or gi_version."
+  }
+
+  validation {
+    condition = var.exadb_xs_configuration == null ? true : alltrue([
+      for cluster in values(var.exadb_xs_configuration.exadb_vm_clusters) :
+      cluster.grid_image_id == null ? true : can(regex("^ocid1\\.[^[:space:]]+$", cluster.grid_image_id))
+    ])
+    error_message = "grid_image_id must be a non-empty OCID without whitespace."
+  }
+
+  validation {
+    condition = var.exadb_xs_configuration == null ? true : alltrue([
+      for cluster in values(var.exadb_xs_configuration.exadb_vm_clusters) :
+      cluster.gi_version == null ? true : can(regex("^[0-9]+(\\.[0-9]+){3,}$", cluster.gi_version))
+    ])
+    error_message = "gi_version must be an exact dotted numeric OCI GI release (at least four components), not a marketing name or version prefix."
+  }
 
   validation {
     condition = var.exadb_xs_configuration == null ? true : alltrue([
